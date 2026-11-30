@@ -223,6 +223,4 @@ void main() {
     expect(jsonEncode(hero.toJson()), before);
     expect(hero.deathSuccesses, 2);
     expect(hero.deathFailures, 1);
-  });
-
-}
+  });}
