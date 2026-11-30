@@ -88,7 +88,7 @@ class StartingAbilityOriginPanel extends StatelessWidget {
   }
 }
 
-    
+
 /// Read-only contrast of the recorded starting score and today's hero score.
 /// It does not infer the cause of a change or modify either value.
 class _StartingScoreComparison extends StatelessWidget {
