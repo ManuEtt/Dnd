@@ -3777,3 +3777,16 @@ Zwei Widget-Regressionstests decken geänderte vorbereitete Zauber und Ressource
 - **GETESTET:** 7 lokale Mock-Flutter-Python-Regressionen erfolgreich; `bash -n` erfolgreich. **NICHT GETESTET:** gesamte neue PR-CI auf finaler SHA, echte Maven-429-Wiederholung in GitHub, Realgerät/Upgrade.
 - **Kompatibilität:** Keine Spielstands-, SQLite-, JSON-, Signatur-, Gradle-, Kotlin-, Android-SDK- oder App-Versionsmigration.
 - **Nächster Schritt:** PR-CI einschließlich aller drei ABI-Builds und Release-Packaging abnehmen; bei verändertem Main README- und Checkpoint-Nachträge verlustfrei erhalten.
+
+### 2026-11-30 – Chat C: Aktuelle Attributswerte im Startwerte-Panel vergleichen
+
+- **Basis-main:** `be011b52a7e785421387f47271876d67c6d12d5f`; **Branch:** `feat/chat-c/starting-ability-current-comparison-20261130`; **PR:** [#788](https://github.com/ManuEtt/Dnd/pull/788) (Draft).
+- **IMPLEMENTIERT:** Jede bestätigte historische Startattributzeile erhält eine rein lesende Anzeige des aktuellen Heldenattributs und seiner Änderung gegenüber dem Startwert; positive/negative Differenzen werden mit Vorzeichen ausgegeben. Gleiche Werte, fehlende Werte und unplausible Eingaben werden ohne erfundene Regelwirkung unterschieden. Ein eindeutiger TalkBack-Knoten enthält beide Angaben.
+- **Fachdateien:** `app/lib/ui/starting_ability_origin_panel.dart`, `app/test/starting_ability_origin_current_comparison_test.dart`. Fünf Widgettestfälle als Quellcode ergänzt; die bestehende Startwert-Anzeige und ihre Keys bleiben erhalten.
+- **QUELLCODE GEPRÜFT:** Tatsächliches main, Masterprompt, bestehende Herkunfts- und Widgettest-Verträge, offene PR-Titel und relevante UI-Fachdateien gelesen; isolierten Branch mit zwei Fachdateien gegenüber main verglichen; keine bekannte Dateipfadüberschneidung.
+- **GETESTET:** Keine automatisierten Tests in diesem Chat ausgeführt (ausdrückliche Nutzerdelegation).
+- **NICHT GETESTET:** `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`, gezielter Widgettest `flutter test test/starting_ability_origin_current_comparison_test.dart`, Flutter-Vollsuite, Python-/Backendprüfungen, GitHub-PR-CI, Debug-/ABI-APK, Gerät/TalkBack.
+- **BLOCKIERT:** Review und koordinierte Integration bis zur Abnahme des finalen PR-HEAD durch separaten Chat.
+- **NOCH NICHT IMPLEMENTIERT:** Attributänderungsursachen-Historie oder regelbasierte Bonusvergabe; bewusst nicht Teil dieses rein lesenden Pakets.
+- **Migration:** Keine; JSON, SQLite, bestehende Saves, Story-/Regelzustände und App-Version unverändert. Gemeinsame README-/Checkpoint-Nachträge beim Merge additiv bewahren.
+- **NÄCHSTER SCHRITT:** Integrationsteam formatiert/prüft den finalen PR-HEAD, korrigiert nachweisbare Probleme und führt nur nach vollständiger Abnahme den Merge durch.
