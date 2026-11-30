@@ -2453,3 +2453,12 @@ Die Regelvorschau weist wiederverwendete Würfelergebnisobjekte bei normalen und
 - **Änderungen/Tests:** `.github/workflows/android-build.yml`, `scripts/retry_flutter_android_apk.sh`, `scripts/tests/test_retry_flutter_android_apk.py`. Sieben lokale positive/negative Offline-Regressionen und Bash-Syntaxprüfung bestanden; finaler GitHub-Workflow mit Android-Release/APKs bei Veröffentlichung dieses Eintrags noch nicht abgeschlossen.
 - **GitHub:** [PR #785](https://github.com/ManuEtt/Dnd/pull/785), `fix/chat-d/gradle-network-retry-20261120`; Skriptfix `cbc4551e65a3d8426312ea7bec7ea1b7236c64f6`, Tests `a3ad14dbe659a2d5a2551c2599d2d327d534cf10`, Workflow-Commit `84732a51c77e16ff3bc83bbde282fa5c519130ab`.
 - **Kompatibilität/Grenzen:** Keine Änderung an APK-Format, Version, Signatur, Spielständen, Datenbank, JSON, Backend oder Regeln; keine Migration. Reproduzierter Maven-429-Erfolg in echter CI und Gerätetest offen.
+
+### 2026-11-30 – Historische Startattribute mit aktuellen Werten vergleichen (Chat C)
+
+- **Funktion:** Der bestehende ausklappbare Herkunftsabschnitt des Charakterbogens zeigt unter jedem bestätigten Startattribut jetzt den aktuellen Wert und die signierte Abweichung zum Start an. Unveränderte Werte werden als solche gekennzeichnet. Fehlende Werte bleiben „nicht bestätigt“; ungültige heutige Werte (außerhalb 1–30) werden nicht rechnerisch verglichen.
+- **Barrierefreiheit:** Eine zusammengefasste Semantics-Zeile pro Attribut nennt Startberechnung und aktuellen Zustand, ohne die visuellen Texte doppelt vorzulesen. Der originale Wurf- und Herkunftsnachweis bleibt unverändert.
+- **Fachdateien:** `app/lib/ui/starting_ability_origin_panel.dart` und `app/test/starting_ability_origin_current_comparison_test.dart`. Fünf neue Widgettestfälle (zwei Displaybreiten, positive/negative/fehlende/ungültige Werte, Snapshot-Aktualisierung, Legacy-Held) als Code ergänzt.
+- **Branch:** `feat/chat-c/starting-ability-current-comparison-20261130`; **Draft-PR:** [#788](https://github.com/ManuEtt/Dnd/pull/788). Ausgangs-main `be011b52a7e785421387f47271876d67c6d12d5f`.
+- **Test-/Integrationsstand:** Tests, Dart-Format/Analyse, Flutter-Vollsuite und Android-Build in Chat C **nicht ausgeführt**; dies übernimmt der separate Test- und Integrationschat. Noch keine Hardware-/TalkBack-Abnahme und keine Main-Integration dieses PRs behauptet.
+- **Kompatibilität:** Keine Änderungen an Regelengine, Charaktermodell, JSON, SQLite, App-Version oder Spielständen. Die Anzeige ordnet Differenzen keiner vermeintlichen Ursache zu und vergibt keine Boni.
