@@ -453,6 +453,58 @@ class FantasyImportTests(unittest.TestCase):
         self.assertEqual(list(image_dir.glob(".*.partial")), [])
 
 
+    def test_matching_existing_asset_is_accepted_without_rewriting(self):
+        image = self.root / "existing.webp"
+        payload = b"RIFF" + b"\x04\x00\x00\x00" + b"WEBP"
+        image.write_bytes(payload)
+        before = image.stat()
+        self.assertTrue(MODULE.verify_existing_asset(image, payload))
+        self.assertEqual(image.read_bytes(), payload)
+        self.assertEqual(image.stat().st_ino, before.st_ino)
+        self.assertFalse(MODULE.verify_existing_asset(self.root / "missing.webp", payload))
+
+    def test_existing_asset_wrong_size_fails_before_reading_file(self):
+        image = self.root / "oversized.webp"
+        image.write_bytes(b"X" * 32768)
+        with mock.patch.object(
+            MODULE.os, "fdopen",
+            side_effect=AssertionError("different-sized file must not be read"),
+        ):
+            with self.assertRaisesRegex(FileExistsError, "nicht ueberschreiben"):
+                MODULE.verify_existing_asset(image, b"small")
+        self.assertEqual(image.stat().st_size, 32768)
+
+    def test_existing_asset_same_size_but_different_content_is_rejected(self):
+        image = self.root / "different.webp"
+        image.write_bytes(b"old artwork")
+        with self.assertRaisesRegex(FileExistsError, "nicht ueberschreiben"):
+            MODULE.verify_existing_asset(image, b"new artwork")
+        self.assertEqual(image.read_bytes(), b"old artwork")
+
+    @unittest.skipIf(
+        sys.platform == "win32" or not hasattr(os, "O_NOFOLLOW"),
+        "POSIX O_NOFOLLOW required",
+    )
+    def test_asset_swapped_to_symlink_during_open_is_not_read(self):
+        image = self.root / "existing.webp"
+        original = b"matching artwork"
+        image.write_bytes(original)
+        external = self.root / "outside-private.webp"
+        external.write_bytes(b"private external image")
+        open_original = MODULE.os.open
+
+        def swap_before_open(path, flags, *args, **kwargs):
+            if pathlib.Path(path) == image:
+                image.unlink()
+                image.symlink_to(external)
+            return open_original(path, flags, *args, **kwargs)
+
+        with mock.patch.object(MODULE.os, "open", side_effect=swap_before_open):
+            with self.assertRaises(OSError):
+                MODULE.verify_existing_asset(image, original)
+        self.assertEqual(external.read_bytes(), b"private external image")
+        self.assertTrue(image.is_symlink())
+
     def _replace_manifest_text(self, manifest_text):
         with zipfile.ZipFile(self.archive) as archive:
             assets = [
