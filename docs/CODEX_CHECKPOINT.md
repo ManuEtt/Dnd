@@ -3777,3 +3777,15 @@ Zwei Widget-Regressionstests decken geänderte vorbereitete Zauber und Ressource
 - **GETESTET:** 7 lokale Mock-Flutter-Python-Regressionen erfolgreich; `bash -n` erfolgreich. **NICHT GETESTET:** gesamte neue PR-CI auf finaler SHA, echte Maven-429-Wiederholung in GitHub, Realgerät/Upgrade.
 - **Kompatibilität:** Keine Spielstands-, SQLite-, JSON-, Signatur-, Gradle-, Kotlin-, Android-SDK- oder App-Versionsmigration.
 - **Nächster Schritt:** PR-CI einschließlich aller drei ABI-Builds und Release-Packaging abnehmen; bei verändertem Main README- und Checkpoint-Nachträge verlustfrei erhalten.
+
+### 2026-11-30 – Filterbarer Katalog gespeicherter Handlungsstränge (PR #789)
+
+- **Zeitstand:** 30.11.2026, Europe/Berlin. **Ausgangs-main:** `be011b52a7e785421387f47271876d67c6d12d5f`. **Branch:** `feat/chat-b/thread-history-catalog-20261130`. **PR:** [#789](https://github.com/ManuEtt/Dnd/pull/789) (Draft); Fach-/Test-Commit `42c544a03c29f5bf8eac9196f804f8277a70bbbc`, aktueller Dokumentations-HEAD im PR; App-Version `0.8.52+102` unverändert.
+- **IMPLEMENTIERT:** Neues `app/lib/story/confirmed_story_thread_catalog.dart` projiziert gespeicherte Handlungsstränge read-only, maximal vier je Seite, Statusfilter `open`/`resolved`/`abandoned`, stabile umgekehrte Listenreihenfolge ohne erfundenes Datum, exakte sichere eindeutige IDs und Unicode-sichere Titel. `requireCurrent` erkennt unterschiedliche Kampagnen/Sitzungen/Revisionen und same-revision Änderungen des vollständigen Rohkatalogs. Beschriftung verweigert Quest-/Belohnungsautorität.
+- **Dateien:** Neues Fachmodul, neuer `app/test/confirmed_story_thread_catalog_test.dart`, ausschließlich angehängte README und beide Checkpoints. Vorhandene Modelle, `story_api.dart`, Controller/SQLite/Regeln/Backend nicht verändert.
+- **GETESTET:** Nur Code-, Modul- und PR-Pfadprüfung im verbundenen Repository. **Kein Dart-/Flutter-/Python-/Backend-/Android-Testlauf eigenständig ausgeführt.**
+- **NICHT GETESTET:** Acht neue Dart-Regressionstestgruppen (Pagination, Filter, doppelte/unsichere IDs, Unicode, Grenzen, Stale-Snapshot, Legacy-JSON, SQLite-Reopen/Replay), Dart-Formatierung, `flutter analyze`, vollständige CI, Android-Builds und echtes Gerät.
+- **BLOCKIERT:** Test-/CI-Abnahme und koordinierte Integration einschließlich verlustfrei zusammengeführter README-/Checkpoint-Nachträge liegen beim separaten Test-/Integrations-Chat. PR bleibt Draft.
+- **NOCH NICHT IMPLEMENTIERT:** Android-Auswahl und zentrale Story-Fassadenanbindung zusammen mit dem Einzelabruf aus PR #758.
+- **Migration/Kosten:** Keine Migration, Schemaänderung, neue Autorität für KI-Erzählungen oder Providerkosten.
+- **NÄCHSTER SCHRITT:** Im Integrationsbereich nach unabhängiger Testabnahme die neue Katalogseite mit dem ID-Einzelabruf und UI verbinden; dabei Filter-/Seitenwechsel, same-revision-Stale und gesperrte Quest-/Belohnungswirkungen absichern.
