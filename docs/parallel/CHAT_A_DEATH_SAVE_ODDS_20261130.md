@@ -6,7 +6,7 @@
 **Branch:** `feat/chat-a/death-save-advantage-odds-20261130`  
 **Fach-Commit:** `aa151bde7cfe016d90ba8ca2b0dba382da2b7176`  
 **Test-Commit:** `59662cc1f43232cb9db12c7b552b692425ad2643` (inklusive nachfolgender Formatkorrekturen)  
-**PR:** siehe Pull Request aus diesem Branch gegen `main` (wird bei Veröffentlichung ergänzt).
+**PR:** [#791](https://github.com/ManuEtt/Dnd/pull/791) (Draft; Test und Integration extern).
 
 ## Ausgangsproblem
 
