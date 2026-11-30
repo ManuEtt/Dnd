@@ -52,14 +52,12 @@ class StartingAbilityOriginPanel extends StatelessWidget {
         Text('Hintergrund: ${origin.background}'),
         const SizedBox(height: 8),
         for (final ability in abilityNames)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              '${abilityLabels[ability]}: Basis ${origin.baseScores[ability]} '
-              '+ Hintergrund ${origin.increases[ability] ?? 0} '
-              '= Startwert ${startingScores[ability]}.',
-              key: ValueKey('starting-ability-origin-score-$ability'),
-            ),
+          _StartingScoreComparison(
+            ability: ability,
+            base: origin.baseScores[ability]!,
+            backgroundIncrease: origin.increases[ability] ?? 0,
+            starting: startingScores[ability]!,
+            current: hero.abilities[ability],
           ),
         if (origin.diceRolls.isNotEmpty) ...[
           const Divider(),
@@ -86,6 +84,73 @@ class StartingAbilityOriginPanel extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+    
+/// Read-only contrast of the recorded starting score and today's hero score.
+/// It does not infer the cause of a change or modify either value.
+class _StartingScoreComparison extends StatelessWidget {
+  const _StartingScoreComparison({
+    required this.ability,
+    required this.base,
+    required this.backgroundIncrease,
+    required this.starting,
+    required this.current,
+  });
+
+  final String ability;
+  final int base;
+  final int backgroundIncrease;
+  final int starting;
+  final int? current;
+
+  String get _comparison {
+    final value = current;
+    if (value == null) return 'Aktuell: nicht bestätigt.';
+    if (value < 1 || value > 30) {
+      return 'Aktuell: ungültiger Wert (kein Vergleich).';
+    }
+    final difference = value - starting;
+    if (difference == 0) return 'Aktuell: $value (unverändert).';
+    final signed = difference > 0 ? '+$difference' : '$difference';
+    return 'Aktuell: $value (Abweichung zum Start: $signed).';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final startLabel =
+        '${abilityLabels[ability]}: Basis $base '
+        '+ Hintergrund $backgroundIncrease '
+        '= Startwert $starting.';
+    final currentLabel = _comparison;
+    return Semantics(
+      container: true,
+      label: '$startLabel $currentLabel',
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                startLabel,
+                key: ValueKey('starting-ability-origin-score-$ability'),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                currentLabel,
+                key: ValueKey('starting-ability-origin-current-$ability'),
+                style: const TextStyle(
+                  color: FantasyPalette.muted,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
