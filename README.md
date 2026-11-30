@@ -2453,3 +2453,13 @@ Die Regelvorschau weist wiederverwendete Würfelergebnisobjekte bei normalen und
 - **Änderungen/Tests:** `.github/workflows/android-build.yml`, `scripts/retry_flutter_android_apk.sh`, `scripts/tests/test_retry_flutter_android_apk.py`. Sieben lokale positive/negative Offline-Regressionen und Bash-Syntaxprüfung bestanden; finaler GitHub-Workflow mit Android-Release/APKs bei Veröffentlichung dieses Eintrags noch nicht abgeschlossen.
 - **GitHub:** [PR #785](https://github.com/ManuEtt/Dnd/pull/785), `fix/chat-d/gradle-network-retry-20261120`; Skriptfix `cbc4551e65a3d8426312ea7bec7ea1b7236c64f6`, Tests `a3ad14dbe659a2d5a2551c2599d2d327d534cf10`, Workflow-Commit `84732a51c77e16ff3bc83bbde282fa5c519130ab`.
 - **Kompatibilität/Grenzen:** Keine Änderung an APK-Format, Version, Signatur, Spielständen, Datenbank, JSON, Backend oder Regeln; keine Migration. Reproduzierter Maven-429-Erfolg in echter CI und Gerätetest offen.
+
+
+### 2026-11-30 – Vorhandene Originalgrafiken vor dem Import sicher und größenbegrenzt prüfen
+
+- **Problem:** Beim Abgleich bereits vorhandener WebP-Bilder konnte eine zwischen Pfadprüfung und Öffnen ersetzte Datei unbeabsichtigt eingelesen werden. Große abweichende Bestandsdateien wurden zuvor ohne Größenprüfung vollständig gelesen.
+- **Lösung:** Der Grafikimport prüft das tatsächlich geöffnete Dateiobjekt mit \`fstat\`, verwirft abweichende Größen vor dem Lesen und begrenzt die gelesenen Bytes. Nichtblockierendes Öffnen schützt gegen eingeschleuste FIFOs; auf POSIX verhindert \`O_NOFOLLOW\` das Folgen eines beim Öffnen ersetzten Ziel-Symlinks. Unveränderte Bildinhalte werden weiterhin akzeptiert, fremde Inhalte nicht überschrieben.
+- **Code/Tests:** \`scripts/import_complete_fantasy_assets.py\` und \`scripts/tests/test_import_complete_fantasy_assets.py\`; vier neue Regressionstests (identisches Bild, falsche Größe, falscher Inhalt, spätes Symlink).
+- **GitHub:** [PR #790](https://github.com/ManuEtt/Dnd/pull/790) auf \`fix/chat-d/artwork-existing-file-safe-read-20261130\`, Basis \`be011b52a7e785421387f47271876d67c6d12d5f\`; als Draft an den separaten Test-/Integrationsablauf übergeben.
+- **Prüfstatus:** Testfälle geschrieben, ausdrücklich **noch nicht ausgeführt**. Testausführung, CI-Abnahme und koordinierte Integration erfolgen separat; kein erfolgreicher Build oder Merge behauptet.
+- **Kompatibilität:** Keine Änderung an Spielständen, JSON, SQLite, App, Backend, Regeln, Version, APK oder Originalgrafikformat; keine Migration.
