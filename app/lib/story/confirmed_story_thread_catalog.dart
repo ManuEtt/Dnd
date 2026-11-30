@@ -60,7 +60,8 @@ class ConfirmedStoryThreadCatalogPage {
       for (final entry in entries)
         'Handlungsstrang (ID: ${entry.threadId}): ${entry.title} '
             '(Status: ${entry.statusLabel})',
-      if (entries.isEmpty) 'Keine gespeicherten Handlungsstränge auf dieser Seite.',
+      if (entries.isEmpty)
+        'Keine gespeicherten Handlungsstränge auf dieser Seite.',
       if (hasMore) 'Weitere gespeicherte Handlungsstränge vorhanden.',
       'Gespeicherte Storymarker, kein Quest- oder Belohnungsnachweis.',
     ];
@@ -118,8 +119,10 @@ class ConfirmedStoryThreadCatalog {
         pageSize < 1 ||
         pageSize > 4 ||
         (statusFilter != null &&
-            !const ['open', 'resolved', 'abandoned'].contains(statusFilter))) {
-      throw const FormatException('Ungültige Handlungsstrangverzeichnis-Anfrage.');
+            !(const ['open', 'resolved', 'abandoned']).contains(statusFilter))) {
+      throw const FormatException(
+        'Ungültige Handlungsstrangverzeichnis-Anfrage.',
+      );
     }
 
     final idCounts = <String, int>{};
