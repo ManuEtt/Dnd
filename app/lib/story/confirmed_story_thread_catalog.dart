@@ -96,7 +96,118 @@ class ConfirmedStoryThreadCatalogPage {
 class ConfirmedStoryThreadCatalog {
   const ConfirmedStoryThreadCatalog._();
 
-  static final RegExp _safeId = RegExp(r'^[a-zA-Z0-9_-]{1,64}$');
+  static const _allowedStatuses = ['open', 'resolved', 'abandoned'];
+  static final RegExp _safeId = RegExp(r'^[a-zA-Z0-9_-]{1,64}
+  static final RegExp _formatMarks = RegExp(
+    r'[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]',
+  );
+  static final RegExp _controls = RegExp(r'[\x00-\x1f\x7f-\x9f\u2028\u2029]');
+
+  static ConfirmedStoryThreadCatalogPage read(
+    Campaign campaign, {
+    required int expectedRevision,
+    int pageIndex = 0,
+    int pageSize = 4,
+    String? statusFilter,
+  }) {
+    if (campaign.id.trim().isEmpty ||
+        campaign.sessionId.trim().isEmpty ||
+        expectedRevision < 0 ||
+        expectedRevision > 2147483647 ||
+        campaign.revision != expectedRevision ||
+        pageIndex < 0 ||
+        pageIndex > 1000000 ||
+        pageSize < 1 ||
+        pageSize > 4 ||
+        (statusFilter != null &&
+            !_allowedStatuses.contains(statusFilter))) {
+      throw const FormatException(
+        'Ungültige Handlungsstrangverzeichnis-Anfrage.',
+      );
+    }
+
+    final idCounts = <String, int>{};
+    for (final thread in campaign.storyThreads) {
+      idCounts[thread.id] = (idCounts[thread.id] ?? 0) + 1;
+    }
+
+    final eligible = <ConfirmedStoryThreadCatalogEntry>[];
+    for (var i = campaign.storyThreads.length - 1; i >= 0; i--) {
+      final thread = campaign.storyThreads[i];
+      if (_safeId.stringMatch(thread.id) != thread.id ||
+          idCounts[thread.id] != 1 ||
+          (statusFilter != null && thread.status != statusFilter)) {
+        continue;
+      }
+      final label = switch (thread.status) {
+        'open' => 'offen',
+        'resolved' => 'abgeschlossen',
+        'abandoned' => 'aufgegeben',
+        _ => null,
+      };
+      if (label == null) continue;
+      final title = _oneLine(thread.title, 90);
+      if (title.isEmpty) continue;
+      eligible.add(
+        ConfirmedStoryThreadCatalogEntry(
+          threadId: thread.id,
+          title: title,
+          status: thread.status,
+          statusLabel: label,
+        ),
+      );
+    }
+
+    final start = pageIndex * pageSize;
+    final entries = start >= eligible.length
+        ? <ConfirmedStoryThreadCatalogEntry>[]
+        : eligible.skip(start).take(pageSize).toList();
+    final result = ConfirmedStoryThreadCatalogPage._(
+      campaignId: campaign.id,
+      sessionId: campaign.sessionId,
+      revision: campaign.revision,
+      pageIndex: pageIndex,
+      pageSize: pageSize,
+      statusFilter: statusFilter,
+      hasMore: start + entries.length < eligible.length,
+      entries: entries,
+      sourceStamp: _sourceStamp(campaign),
+    );
+    if (result.playerOverview.length > 1500) {
+      throw const FormatException(
+        'Handlungsstrangverzeichnis überschreitet sein Limit.',
+      );
+    }
+    return result;
+  }
+
+  static String _sourceStamp(Campaign campaign) => jsonEncode({
+    'storyThreads': [
+      for (final thread in campaign.storyThreads) thread.toJson(),
+    ],
+  });
+
+  /// Sanitize only the visible name; preserve persisted history byte-for-byte.
+  /// Rune-wise truncation never splits a UTF-16 surrogate pair.
+  static String _oneLine(String raw, int limit) {
+    final cleaned = raw
+        .replaceAll(_formatMarks, '')
+        .replaceAll(_controls, ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (cleaned.length <= limit) return cleaned;
+    final out = StringBuffer();
+    var units = 0;
+    for (final rune in cleaned.runes) {
+      final length = rune > 0xffff ? 2 : 1;
+      if (units + length > limit - 1) break;
+      out.writeCharCode(rune);
+      units += length;
+    }
+    return '${out.toString().trimRight()}…';
+  }
+}
+);
   static final RegExp _formatMarks = RegExp(
     r'[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]',
   );
