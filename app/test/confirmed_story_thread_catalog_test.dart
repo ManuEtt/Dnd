@@ -93,8 +93,16 @@ void main() {
     final campaign = _campaign(
       threads: const [
         StoryThread(id: 'open-old', title: 'Offener Turm'),
-        StoryThread(id: 'closed', title: 'Geschlossenes Siegel', status: 'resolved'),
-        StoryThread(id: 'dropped', title: 'Verlassene Mühle', status: 'abandoned'),
+        StoryThread(
+          id: 'closed',
+          title: 'Geschlossenes Siegel',
+          status: 'resolved',
+        ),
+        StoryThread(
+          id: 'dropped',
+          title: 'Verlassene Mühle',
+          status: 'abandoned',
+        ),
         StoryThread(id: 'open-new', title: 'Neue Spur'),
       ],
     );
@@ -139,7 +147,11 @@ void main() {
         StoryThread(id: 'bad\n', title: 'Zeilenumbruch'),
         StoryThread(id: 'hidden\u200b', title: 'Unsichtbare ID'),
         StoryThread(id: 'empty-title', title: '\u200b\n\t'),
-        StoryThread(id: 'unknown-status', title: 'Unbekannt', status: 'unknown'),
+        StoryThread(
+          id: 'unknown-status',
+          title: 'Unbekannt',
+          status: 'unknown',
+        ),
         StoryThread(id: 'valid', title: 'Eindeutig', status: 'resolved'),
       ],
     );
@@ -277,7 +289,7 @@ void main() {
     );
     final changedDescription = campaign.copyWith(
       storyThreads: [
-        const StoryThread(id: 'older', title: 'Andere alte Spur'),
+        StoryThread(id: 'older', title: longTitle, description: 'Geheim B'),
         campaign.storyThreads.last,
       ],
     );
