@@ -3777,3 +3777,15 @@ Zwei Widget-Regressionstests decken geänderte vorbereitete Zauber und Ressource
 - **GETESTET:** 7 lokale Mock-Flutter-Python-Regressionen erfolgreich; `bash -n` erfolgreich. **NICHT GETESTET:** gesamte neue PR-CI auf finaler SHA, echte Maven-429-Wiederholung in GitHub, Realgerät/Upgrade.
 - **Kompatibilität:** Keine Spielstands-, SQLite-, JSON-, Signatur-, Gradle-, Kotlin-, Android-SDK- oder App-Versionsmigration.
 - **Nächster Schritt:** PR-CI einschließlich aller drei ABI-Builds und Release-Packaging abnehmen; bei verändertem Main README- und Checkpoint-Nachträge verlustfrei erhalten.
+
+
+---
+
+## 2026-11-30 – Bestands-WebP vor Import über geöffneten Dateideskriptor validieren
+
+- **Basis:** \`main\` \`be011b52a7e785421387f47271876d67c6d12d5f\`; **Branch/PR:** \`fix/chat-d/artwork-existing-file-safe-read-20261130\`, [#790](https://github.com/ManuEtt/Dnd/pull/790) (Draft).
+- **Implementiert:** Vorhandene WebP-Zielobjekte mit \`os.open\` und \`O_NONBLOCK\` / falls verfügbar \`O_NOFOLLOW\` öffnen, mit \`os.fstat\` auf reguläre Datei und exakt deklarierte Größe prüfen, nur danach höchstens \`len(expected)+1\` Bytes lesen; File-Descriptor auf jedem Fehlerpfad schließen. Divergente vorhandene Dateien und andere Pfade nicht überschreiben.
+- **Regressionstests ergänzt:** Vier Tests in \`scripts/tests/test_import_complete_fantasy_assets.py\` zu idempotenter Bestandsdatei, Größenabweichung ohne Inhaltslesen, Größenidentität bei Byte-Abweichung und unmittelbar vor dem Öffnen eingefügtem POSIX-Symlink.
+- **Teststatus:** Die Tests wurden **nicht ausgeführt**; der separate Test-/Integrations-Chat führt gezielte und vollständige Prüfungen einschließlich CI durch. Ausgangs-Main hatte bereits den fehlgeschlagenen Workflow [#44712986953](https://github.com/ManuEtt/Dnd/actions/runs/44712986953); keine Zuordnung der Ursache zu diesem neuen Paket.
+- **Kompatibilität:** Unveränderte Bildinhalte, Spielstände, SQLite-/JSON-Schemata, App-/Backendinterfaces; keine Migration.
+- **Nächster Schritt:** [PR #790](https://github.com/ManuEtt/Dnd/pull/790) auf finalem Head mit \`python3 -m unittest discover -s scripts/tests -p 'test_import_complete_fantasy_assets.py' -v\` sowie kompletter CI abnehmen; erst dann Integrationsentscheidung durch den zuständigen anderen Chat.
