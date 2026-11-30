@@ -97,7 +97,7 @@ void main() {
           find.text('Aktuell: 12 (Abweichung zum Start: -2).'),
           findsOneWidget,
         );
-        expect(find.text('Aktuell: 14 (unverändert).'), findsNWidgets(2));
+        expect(find.text('Aktuell: 14 (unverändert).'), findsOneWidget);
         expect(find.text('Aktuell: nicht bestätigt.'), findsOneWidget);
         expect(
           find.bySemanticsLabel(
