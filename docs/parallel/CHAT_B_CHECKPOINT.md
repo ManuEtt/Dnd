@@ -1380,3 +1380,16 @@ Geteilte Historien und Dokumentationskonflikte werden im neutralen, append-only 
 - **Kompatibilität/Migration:** Keine JSON-/SQLite-Schemaänderung, keine API- oder Versionsanhebung, keine Modifikation gespeicherter Kampagnen oder Regelwerte, keine KI-Kostenänderung.
 - **NOCH NICHT IMPLEMENTIERT:** Weitere unabhängige Schutzregeln für freiformulierte KI-Turns außerhalb dieses Story-Commit-Callbacks sind getrennt zu prüfen.
 - **NÄCHSTER SCHRITT:** Finale CI #706 vollständig auf exaktem Commit abnehmen, Fehler im selben Branch korrigieren und erst nach Grün zur Review freigeben.
+
+### 2026-11-30 – Historische Handlungsstränge seitenweise mit Statusfilter (PR #789)
+
+- **Ausgangs-main:** `be011b52a7e785421387f47271876d67c6d12d5f`; **Branch:** `feat/chat-b/thread-history-catalog-20261130`; **PR:** [#789](https://github.com/ManuEtt/Dnd/pull/789) Draft. Fachcode und acht Regressionstestgruppen bis Commit `42c544a03c29f5bf8eac9196f804f8277a70bbbc`, finalen Dokumentations-HEAD in GitHub prüfen. App `0.8.52+102`.
+- **Ausgangsproblem:** Für gezielte ältere `StoryThread.id`-Auswahl nach PR #758 fehlt ein navigierbares Verzeichnis mit offenem, abgeschlossenem und aufgegebenem Status.
+- **IMPLEMENTIERT:** `ConfirmedStoryThreadCatalog.read` führt eine read-only Liste mit sicherer vollständiger ID, bereinigtem Titel, ausdrücklich gespeicherten Statuswerten, optionalem Filter und max. vier Einträgen je Seite. Reihenfolge nach späterer gespeicherter Listenposition, nicht nach erfundenem Zeitstempel. Doppelte IDs über sämtliche Statuswerte werden vorher ausgeschlossen. Sichttext höchstens 1500 UTF-16-Einheiten, Unicode-/Zeilenschutz. `requireCurrent` vergleicht vollständige rohe Handlungsstrangliste auch nach unsichtbaren Änderungen bei gleicher Revision; niemals Quest-/Belohnungsbuchung.
+- **Geänderte Dateien:** `app/lib/story/confirmed_story_thread_catalog.dart`, `app/test/confirmed_story_thread_catalog_test.dart`, README, zentraler und persönlicher Checkpoint als Nachträge.
+- **GETESTET:** Hauptbranch und 61 offene PRs, relevante Story-Modelle, Einzelabruf #758 und analoger Rückblick-Katalog #781 auf Dateikollisionen/Architektur statisch geprüft. Fachcode und acht Testgruppen auf GitHub gesichert; **keine Tests ausgeführt**.
+- **NICHT GETESTET:** Neue Regressionen, Flutter-Analyse/Formatierung, Backend-/Pythonprüfungen, GitHub-Actions-Abnahme und Android-/Realgerät.
+- **BLOCKIERT:** Benutzer hat Testausführung und koordinierte Integration an anderen Chat vergeben; automatische CI-Ereignisse nicht als bestanden melden. Gemeinsame Dokumentationsnachträge bei Merge verlustfrei zusammenführen. PR bleibt Draft.
+- **NOCH NICHT IMPLEMENTIERT:** Direkte UI-/Story-API-Anbindung an expliziten alten Handlungsstrang; keine Änderung gemeinsamer Fach-/Datenmodule.
+- **Kompatibilität/Migration:** JSON-/SQLite-Schema, bestätigte Spielfiguren, Quest-, Inventar- und Kampfwerte sowie App-Version unverändert.
+- **NÄCHSTER SCHRITT:** Katalog nach unabhängiger Abnahme koordiniert mit dem bestehenden ID-Einzelabruf aus #758 verbinden und UI-Grenzen beim Filter-/Seiten-/Kampagnenwechsel nachweisen.
