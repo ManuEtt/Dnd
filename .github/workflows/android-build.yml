@@ -118,7 +118,7 @@ jobs:
         working-directory: app
         run: |
           chmod +x android/gradlew
-          flutter build apk --debug
+          bash ../scripts/retry_flutter_android_apk.sh --debug
       - name: Native Dateisicherungslogik testen
         working-directory: app/android
         run: ./gradlew :app:testDebugUnitTest --no-daemon
