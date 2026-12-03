@@ -104,18 +104,36 @@ def ensure_safe_destination(path: pathlib.Path, target_root: pathlib.Path) -> No
 
 
 def verify_existing_asset(path: pathlib.Path, expected: bytes) -> bool:
-    """Allow only matching regular files; never read devices, FIFOs or sockets.
+    """Verify an existing regular file without following a late leaf symlink.
 
-    In particular, Path.read_bytes() on a named pipe can block indefinitely.
-    Recheck immediately before publication as well as during ZIP preflight.
+    Open non-blocking so a FIFO substituted after the path check cannot stall
+    the importer. Check the *opened descriptor*, not path metadata that may be
+    stale; reject size differences before allocating or reading artwork bytes.
+    On POSIX, O_NOFOLLOW also protects against a symlink swapped in at open.
     """
-    if not path.exists():
+    if path.is_symlink():
+        raise ValueError(f"Grafik-Zielpfad enthaelt Symlink: {path}")
+    flags = (os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+             | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0))
+    try:
+        descriptor = os.open(path, flags)
+    except FileNotFoundError:
         return False
-    if not path.is_file():
-        raise ValueError(f"Grafikziel ist keine regulaere Datei: {path}")
-    if path.read_bytes() != expected:
-        raise FileExistsError(f"Abweichendes Original nicht ueberschreiben: {path}")
-    return True
+
+    try:
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError(f"Grafikziel ist keine regulaere Datei: {path}")
+        if metadata.st_size != len(expected):
+            raise FileExistsError(f"Abweichendes Original nicht ueberschreiben: {path}")
+        with os.fdopen(descriptor, "rb") as source:
+            descriptor = -1  # The file object now owns the descriptor.
+            if source.read(len(expected) + 1) != expected:
+                raise FileExistsError(f"Abweichendes Original nicht ueberschreiben: {path}")
+        return True
+    finally:
+        if descriptor != -1:
+            os.close(descriptor)
 
 
 def imported_assets(zip_path: pathlib.Path, target_root: pathlib.Path):

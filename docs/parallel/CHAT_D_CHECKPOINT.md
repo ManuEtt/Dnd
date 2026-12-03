@@ -2413,3 +2413,17 @@ Geteilte Historien und Dokumentationskonflikte werden im neutralen, append-only 
 - **NICHT GETESTET:** Vollständige Python-, Backend-, Flutter-, Android- und Alpha-Paket-CI des finalen Dokumentationscommits; keine echte reproduzierbare Maven-429-Umgebung und keine reale Geräte-/Upgrade-Abnahme. Github-Actions-Status bei dieser Dokumentation noch offen; die ältere grüne Main-CI gilt nicht als Nachweis für diesen PR.
 - **Kompatibilität:** Keine Änderung von Kotlin-/Gradle-/Android-SDK-Version, APK-Namen, Signierung, Spielständen, SQLite, JSON, Backend, Regeln oder Datenmigration.
 - **Nächster Schritt:** Finale GitHub-CI von PR #785 auf exakt der finalen Commit-SHA abnehmen, eventuelle Fehler im selben Branch beheben und bei erneut verschobenem `main` alle append-only Dokumentationsnachträge konfliktfrei integrieren.
+
+
+---
+
+## 2026-11-30 – Sicherer und größenbegrenzter Bestandsdatei-Abgleich beim Grafikimport
+
+- **Ausgangs-main:** `be011b52a7e785421387f47271876d67c6d12d5f`; **Branch:** `fix/chat-d/artwork-existing-file-safe-read-20261130`; **PR:** [#790](https://github.com/ManuEtt/Dnd/pull/790) (Draft, Freigabe durch getrennten Test-/Integrations-Chat).
+- **Problem:** Die bisherige Prüfung über `Path.exists()`, `Path.is_file()` und `Path.read_bytes()` war bei zeitgleich ausgetauschten Bestandsdateien nicht an den geöffneten Deskriptor gebunden und las eine beliebig große vorhandene Datei komplett ein.
+- **Funktion:** `verify_existing_asset` öffnet vorhandene Dateien mit `O_NONBLOCK` und, soweit vorhanden, `O_NOFOLLOW`, prüft den tatsächlichen Dateityp und die erwartete Größe über `os.fstat`, liest erst danach begrenzt `len(expected)+1` Bytes und schließt Dateideskriptoren auch auf Fehlerpfaden. Vorhandene, identische Originalgrafiken werden nicht ersetzt; divergente Bilder bleiben unberührt.
+- **Dateien:** `scripts/import_complete_fantasy_assets.py` (Funktionscommit `db6968154cf4851a6deccdb4e34f2b36b1e7139e`) und `scripts/tests/test_import_complete_fantasy_assets.py` (Testcommit `fcd780f1c021442621cf8f2623624ef2ccbef7ee`); vier zusätzliche Positiv-/Negativregressionen für Identität, abweichende Größe, abweichenden Inhalt und späten POSIX-Symlink.
+- **GETESTET:** Noch nicht. Auftragsgemäß schreibt dieser Entwicklungs-Chat Tests, führt sie jedoch nicht aus; auch kein lokaler Build oder manuell angestoßener Workflow.
+- **NICHT GETESTET:** `python3 -m unittest discover -s scripts/tests -p 'test_import_complete_fantasy_assets.py' -v`, komplette Python-Suite, `verify_project.py`, Backend-/Flutter-/APK-/Release-CI und Geräteabnahme. Main-CI `44712986953` auf der Ausgangsbasis war bereits fehlgeschlagen; die Ursachenprüfung übernimmt die Testkoordination.
+- **Kompatibilität:** Keine Änderung an App, SQLite, JSON, Spielständen, Regeln, APK, Grafikdateiformat oder Versionsnummer; keine Migration.
+- **Nächster Schritt:** Test-/Integrations-Chat führt die gezielten Tests und vollständige CI auf dem finalen PR-Head aus, prüft etwaige Main-CI-Fehler getrennt und entscheidet anschließend über die Integration. Keine eigenmächtige Freigabe oder Merge durch diesen Chat.
