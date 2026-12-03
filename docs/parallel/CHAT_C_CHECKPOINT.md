@@ -1192,3 +1192,17 @@ Branch: `feat/chat-c/healing-spell-live-hero-refresh-20261109-final`. GitHub-CI 
 - **Migrationen:** Keine; keine Änderungen an Story-/SRD-Regeln, Datenbank, JSON, Spielstandsformat oder App-Version.
 - **Nächster Schritt:** PR öffnen, vollständige CI beobachten und eventuell fehlschlagenden Flutter-Test gezielt korrigieren.
 
+
+### 2026-11-30 – Chat C: Startattribut-/Aktuellwert-Vergleich im Charakterbogen
+
+- **Ausgangs-main:** `be011b52a7e785421387f47271876d67c6d12d5f`.
+- **Branch:** `feat/chat-c/starting-ability-current-comparison-20261130`; **PR:** [#788](https://github.com/ManuEtt/Dnd/pull/788) (Draft, keine Main-Integration).
+- **IMPLEMENTIERT:** Neue rein visuelle Gegenüberstellung jedes gespeicherten Attributstartwerts mit dem aktuellen Heldenwert und Vorzeichendifferenz. Null/fehlend bleibt unbestätigt, Werte außerhalb der Domänen-Grenze 1–30 werden als ungültig ohne Differenz ausgewiesen. Gleicher Wert wird ausdrücklich als unverändert markiert. TalkBack verliest pro Attribut eine zusammengefasste Start-/Aktuell-Aussage; alte Score-Keys und sechs historischen Würfe unverändert.
+- **Fachdateien:** `app/lib/ui/starting_ability_origin_panel.dart`, `app/test/starting_ability_origin_current_comparison_test.dart`. Additive Nachträge in README, `docs/CODEX_CHECKPOINT.md`, persönlichem Checkpoint.
+- **Tests vorbereitet:** Fünf noch nicht ausgeführte Widgetfälle: zwei mobile Breiten 320/360 dp mit 200 % Schrift und simulierter 220-dp-IME, positive/negative/gleiche/fehlende Werte, ungültige Eingaben, aktualisierter Held bei gleicher ID sowie Legacy-Held ohne Herkunft. Unveränderte `hero.toJson()`-Daten jeweils abgesichert.
+- **GETESTET:** Keine Testausführung durch Chat C; der Benutzer hat CI und koordinierte Integration ausdrücklich delegiert. GitHub-Repository/Code/Dateidifferenz hingegen direkt geprüft.
+- **NICHT GETESTET:** Dart-Format/Analyse, Flutter-Tests/CI, Python/Backend, Android-Debug-/Releasebuild, echtes Android und TalkBack.
+- **BLOCKIERT:** Finales Review/Integration durch separaten Chat; gemeinsame Doku-Änderungen mit konkurrierenden PRs verlustfrei zusammenführen.
+- **NOCH NICHT IMPLEMENTIERT:** Ursache bzw. zeitliche Herkunft einzelner Attributänderungen; keine automatische regelmechanische Anwendung.
+- **Kompatibilität:** Keine Migration, keine Änderungen an SRD, Controller, Persistenz, Schema/JSON, App-Version, Charakterdaten oder Spielständen.
+- **NÄCHSTER SCHRITT:** Integrationschat prüft Format, Analyse und `flutter test test/starting_ability_origin_current_comparison_test.dart` sowie Voll-CI auf finalem SHA, integriert erst nach positiver Abnahme.
